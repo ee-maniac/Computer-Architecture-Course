@@ -1,2 +1,53 @@
-# Computer-Architecture-Course
-Single-Cycle MIPS32 processor (RTL simulation + Memory-Mapped I/O synthesis on a Xilinx Zynq FPGA board) and IEEE-754 Floating-Point Adder — Computer Architecture &amp; Microprocessor Lab, Department of Electrical Engineering, Sharif University of Technology.
+# Computer Architecture & Microprocessor Lab
+
+**University:** Sharif University of Technology (SUT)  
+**Department:** Electrical Engineering  
+
+## Overview
+This repository contains Verilog/SystemVerilog hardware designs, testbenches, and FPGA synthesis constraints developed for the **Computer Architecture and Microprocessor Lab** at Sharif University of Technology.
+
+- **`single-cycle-mips/`** — A 32-bit Single-Cycle MIPS processor supporting 22 R-type and I-type instructions, verified via RTL simulation (`basic` and `isort` benchmarks) and extended with Memory-Mapped I/O (MMIO) peripherals to run on a Zynq FPGA board at `50 MHz`.
+- **`ieee754-fp-adder/`** — *(Planned)* IEEE-754 compliant floating-point adder synthesized and tested on the Zynq board.
+
+---
+
+## 1. Single-Cycle MIPS Processor (`./single-cycle-mips`)
+
+### Supported Instruction Set (22 Instructions)
+- **R-Type (`opcode = 0x00`):** `add`, `addu`, `sub`, `subu`, `and`, `or`, `xor`, `nor`, `slt`, `sltu`
+- **I-Type:** `addi`, `addiu`, `slti`, `sltiu`, `andi`, `ori`, `xori`, `lui`, `lw`, `sw`, `beq`, `bne`
+
+### Datapath & Control Architecture
+- **Control Unit (`single_cycle_mips.v` / `.sv`):** Combinational opcode/funct decoder generating `RegDst`, `ALUSrc`, `MemtoReg`, `RegWrite`, `MemWrite`, `SZEn` (sign/zero extension select), `Br_beq`, `Br_bne`, `lw_flag`, and 4-bit `AluOP`.
+- **ALU (`my_alu`):** Performs 32-bit addition/subtraction with two's-complement overflow detection (`v`) for signed `slt` and carry-out inspection (`!sum[32]`) for unsigned `sltu`, bitwise logic (`AND`, `OR`, `NOR`, `XOR`), and `LUI` upper-immediate shifting.
+- **Storage (`building_blocks.v`):**
+  - `reg_file`: 32 × 32-bit register file with `$0` hardwired to `0x00000000`, two asynchronous read ports (`RD1`, `RD2`), and a synchronous write port (`WR`, `WD`).
+  - `async_mem`: 1024 × 32-bit word-addressed memory (`address[11:2]`) with asynchronous reads and positive-edge synchronous writes.
+
+### Zynq FPGA Memory-Mapped I/O (MMIO)
+In `single_cycle_mips.sv` and `wrapper_microcontroller.v`, standard `lw` and `sw` instructions communicate with board peripherals via an address decoder operating on `AluResult`:
+
+| Byte Address | Direction | Instruction | Peripheral / Board Resource | Width & Polarity |
+| :--- | :--- | :--- | :--- | :--- |
+| `4076` (`0x0FEC`) | Input | `lw` | Extension board DIP switches `dip[3:0]` (`A_dip_lsb`) | 4-bit, active-high |
+| `4080` (`0x0FF0`) | Input | `lw` | Extension board DIP switches `dip[7:4]` (`B_dip_msb`) | 4-bit, active-high |
+| `4084` (`0x0FF4`) | Input | `lw` | Push buttons `{button_2, ~button_mb[3:0]}` (`C_button`) | 5-bit (normalized active-high) |
+| `4088` (`0x0FF8`) | Output | `sw` | Main + extension board LEDs `{led_mb[4:0], led[9:0]}` (`D_led`) | 15-bit, active-high |
+| `4092` (`0x0FFC`) | Output | `sw` | 4-digit 7-segment display (`dig[3:0]` active-high, segments active-low) | 12-bit (`E_7seg`) |
+| *All other addresses* | R/W | `lw` / `sw` | On-chip Data Memory (`dmem`) | 32-bit word-addressed |
+
+### Simulation & Hardware Programs
+- **Instruction Sanity Check (`sim/tb_basic`):** Exercises arithmetic, logical, comparison, load/store, and conditional branch instructions, dumping 21 words from Data Memory (`mem_data[50..70]`) at `PC = 0x9C`.
+- **Insertion Sort Benchmark (`sim/tb_isort`):** Generates 96 pseudo-random 32-bit signed integers in Data Memory (`mem_data[32..127]`), sorts them in place, checks ordering and exact match against `exp_sorted_numbers.hex`, and verifies completion within `258,350 ns` (`< 258,400 ns`).
+- **On-Board 7-Segment Adder (`fpga/programs/codee2.hex`):** Initializes a 10-entry 7-segment digit lookup table (`0`–`9`) in RAM starting at byte address `2000` (`0x7D0`), reads the two 4-bit DIP switch nibbles (`4076` and `4080`), computes their sum, and multiplexes the tens and ones digits across the 7-segment display (`4092`).
+
+---
+
+## Repository Structure
+
+| Path | Description |
+| :--- | :--- |
+| [`single-cycle-mips/docs`](./single-cycle-mips/docs) | Lab manual PDF, annotated MMIO microarchitecture diagram, and Zynq porting checklist |
+| [`single-cycle-mips/rtl`](./single-cycle-mips/rtl) | Baseline (`single_cycle_mips.v`), Zynq MMIO (`single_cycle_mips.sv`), and `building_blocks.v` |
+| [`single-cycle-mips/sim`](./single-cycle-mips/sim) | `tb_basic` and `tb_isort` Verilog testbenches, assembly sources, listings, and hex files |
+| [`single-cycle-mips/fpga`](./single-cycle-mips/fpga) | `wrapper_microcontroller.v`, `cons.xdc` pin constraints, TA GPIO templates, and board `.hex` programs |
