@@ -1,0 +1,27 @@
+1. Change "single_cycle_mips.v" to "single_cycle_mips.sv" for Vivado to support .* port connections
+2. Change the memory "imem" (the instruction memory, not the data memory which is "dmem") to instansiate from "async_mem_i", not "async_mem"
+              // InstructionMemory
+		async_mem imem   ----------------->     async_mem_i
+		(
+			.clk            ( 1'b0),
+			.write          ( 1'b0),
+			.address        ( PC),
+			.write_data     ( 32'bx),
+			.read_data      ( instr)
+		);
+
+3. Change the ports of your "single_cycle_mips" module! You can get help from the "wrapper_microcontroller" module, that instansiates the "single_cycle_mips" module with the right ports.
+4. Add the "lw_flag" into your code, initialize it to "0" at the begining of your "always @ (*)" which describes the control unit of your single cycle, and only set it whenvere we have a lw in the big case of "op" and "func"
+5. Implement the following modification (Change "MemReadData" to "ReadData", for the "MemtoReg" mux to get the multiplexed of either the memory or buttons, for "lw"):
+              wire [31:0] WD = MemtoReg ? MemReadData : AluResult;   ----------------->   wire [31:0] WD = MemtoReg ? ReadData : AluResult;
+6. Implement the following modification (Change "MemReadData" to "ReadData", for the "MemtoReg" mux to get the multiplexed of either the memory or buttons, for "lw"):
+              // Data Memory
+		async_mem dmem
+		(
+			.clk            ( clk ),
+			.write          ( MemWrite ),   ----------------->     .write          ( WEM),
+			.address        ( AluResult ),
+			.write_data     ( RD2 ),
+			.read_data      ( MemReadData )
+		);
+7. Insert the completed "gpio_main" to your code, you can get help from the completed "gpio_simple".
