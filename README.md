@@ -79,8 +79,8 @@ Unlike the standalone PL MMIO architecture used for the MIPS core, the 32-bit IE
 ### Repository Structure
 | Path | Description |
 | :--- | :--- |
-| `ieee754-fp-adder/docs` | Step-by-step Zynq Vivado & SDK implementation and testing guide (`fp-adder_implementation_on_ZYNQ.pdf`) |
+| `ieee754-fp-adder/docs` | Zynq implementation guide (`fp-adder_implememntation_on_ZYNQ.pdf`), lab manual (`LabFPadder.pdf`), and IEEE-754 reference slides |
 | `ieee754-fp-adder/rtl` | Synthesizable 32-bit IEEE-754 floating-point adder (`fp_adder.v`) and Vivado block-design wrapper (`fp_adder_vivado.v`) |
-| `ieee754-fp-adder/sim` | Self-checking Verilog testbench (`fp_adder_tb.v`) and 4-column hexadecimal test vectors (`test_vectors.hex`) |
+| `ieee754-fp-adder/sim` | Verilog/SystemVerilog testbenches (`fp_adder__tb.v`, `fp_adder__tb2.sv`, `fp_adder__tb3.sv`) and hexadecimal test vectors (`fp.hex`) |
 | `ieee754-fp-adder/vivado` | Vivado project (`project_1.xpr`) and Zynq PS–PL AXI GPIO block design (`my_des.bd`) |
 | `ieee754-fp-adder/sdk` | Xilinx SDK standalone C verification application (`my_app/src/main.c`) |
