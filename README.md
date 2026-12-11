@@ -59,13 +59,13 @@ Unlike the standalone PL MMIO architecture used for the MIPS core, the 32-bit IE
 
 * **Programmable Logic (`fp_adder_vivado.v`):** Instantiated as an RTL module reference (`fp_adder_0`) inside the Vivado IP Integrator block design (`my_des.bd`), clocked at **50 MHz** via `rst_ps7_0_50M`.
 * **PS–PL AXI Interconnect (`my_des.bd`):** Connects the Zynq7 Processing System (`processing_system7_0`, ARM Cortex-A9) through `ps7_0_axi_periph` and two memory-mapped 32-bit AXI GPIO cores (`axi_gpio_0`, `axi_gpio_1`) to drive input operands (`a`, `b`) into the FPGA fabric and read back the computed 32-bit sum (`s`).
-* **Bare-Metal C Verification Harness (`sdk/my_app/src/main.c`):** Runs on the ARM Cortex-A9 core, generates **52,020,000** randomized single-precision floating-point operand pairs, computes golden reference sums in software, compares them against the PL hardware output, and logs progress over USB-UART (`115200` baud, 8N1) with **0 errors**.
-* **Pre-Synthesis RTL Simulation (`sim/`):** Verifies the core adder (`fp_adder.v`) against a 4-column hexadecimal test-vector suite (`a`, `b`, and expected IEEE-754 results).
+* **Bare-Metal C Verification Harness (`sdk/my_app/src/helloworld.c`):** Runs on the ARM Cortex-A9 core, generates **52,020,000** randomized single-precision floating-point operand pairs, computes golden reference sums in software, compares them against the PL hardware output, and logs progress over USB-UART (`115200` baud, 8-N-1) with **0 errors**.
+* **Pre-Synthesis RTL Simulation (`sim/`):** Verifies the core adder (`fp_adder.v`) via Verilog/SystemVerilog testbenches (`fp_adder__tb.v`, `fp_adder__tb2.sv`, `fp_adder__tb3.sv`) against hexadecimal test vectors (`fp.hex`).
 
 ### Zynq Hardware Deployment Flow
 1. **Open & Build in Vivado:** Open `ieee754-fp-adder/vivado/project_1.xpr` from a directory path without spaces (e.g., `C:/fpga/fp_adder/`). Created in **Vivado 2017.4**; if using a newer release, upgrade the IP status and regenerate output products for `my_des.bd` before running **Generate Bitstream**.
 2. **Export to SDK:** Select **File → Export → Export Hardware...** (with **Include bitstream** checked), then select **File → Launch SDK**.
-3. **Run HIL Verification:** Connect JTAG and USB-UART to the Zynq board, open the SDK Terminal at **`115200` baud (8-N-1)**, and run `my_app` via **Run As → Launch on Hardware (System Debugger)**:
+3. **Run HIL Verification:** Connect JTAG and USB-UART (Silicon Labs CP210x driver) to the Zynq board, open the SDK Terminal at **`115200` baud (8-N-1)**, and run `my_app` via **Run As → Launch on Hardware (System Debugger)**:
    ```text
    Hello World
    Number of verified test vectors 'till now: 10000000
@@ -79,8 +79,8 @@ Unlike the standalone PL MMIO architecture used for the MIPS core, the 32-bit IE
 ### Repository Structure
 | Path | Description |
 | :--- | :--- |
-| `ieee754-fp-adder/docs` | Zynq implementation guide (`fp-adder_implememntation_on_ZYNQ.pdf`), lab manual (`LabFPadder.pdf`), and IEEE-754 reference slides |
+| `ieee754-fp-adder/docs` | Zynq implementation guide (`fp-adder_implememntation_on_ZYNQ.pdf`), lab manual (`LabFPadder.pdf`), and IEEE-754 reference slides (`4-Floating-Point.pdf`, `FloatingPointExample.pdf`) |
 | `ieee754-fp-adder/rtl` | Synthesizable 32-bit IEEE-754 floating-point adder (`fp_adder.v`) and Vivado block-design wrapper (`fp_adder_vivado.v`) |
 | `ieee754-fp-adder/sim` | Verilog/SystemVerilog testbenches (`fp_adder__tb.v`, `fp_adder__tb2.sv`, `fp_adder__tb3.sv`) and hexadecimal test vectors (`fp.hex`) |
-| `ieee754-fp-adder/vivado` | Vivado project (`project_1.xpr`) and Zynq PS–PL AXI GPIO block design (`my_des.bd`) |
-| `ieee754-fp-adder/sdk` | Xilinx SDK standalone C verification application (`my_app/src/main.c`) |
+| `ieee754-fp-adder/vivado` | Vivado project (`project_1.xpr`), Zynq PS–PL AXI GPIO block design (`my_des.bd`), and RTL module source (`fp_adder_vivado.v`) |
+| `ieee754-fp-adder/sdk` | Xilinx SDK standalone C verification application (`my_app/src/helloworld.c`, `platform.c`, `platform.h`, `platform_config.h`, `lscript.ld`) |
